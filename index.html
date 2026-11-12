@@ -10,8 +10,24 @@
 <meta property="og:image" content="img/interior-2.jpg">
 <meta name="theme-color" content="#141316">
 <script>
-  // Aplica el tema guardado antes de pintar la página. Por defecto: noche.
-  try { const t = localStorage.getItem('laparada-tema'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  // 1) Tema guardado (por defecto: noche), antes de pintar.
+  // 2) Movimiento: solo si la persona no pidió «reducir movimiento».
+  //    La introducción (letrero) se muestra una vez por sesión.
+  (function () {
+    var d = document.documentElement;
+    try { var t = localStorage.getItem('laparada-tema'); if (t === 'light' || t === 'dark') d.dataset.theme = t; } catch (e) {}
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    d.classList.add('mov');
+    try {
+      if (!sessionStorage.getItem('intro-laparada')) { d.classList.add('intro-on'); sessionStorage.setItem('intro-laparada', '1'); }
+    } catch (e) {}
+    // Red de seguridad: si el script de movimiento no carga, se muestra todo sin animaciones.
+    setTimeout(function () {
+      if (window.__laparadaMov) return;
+      d.classList.remove('mov', 'intro-on');
+      document.querySelectorAll('.reveal, [data-split]').forEach(function (el) { el.classList.add('in'); });
+    }, 4000);
+  })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,6 +83,7 @@
     margin: 0; background: var(--bg); color: var(--ink);
     font-family: "Archivo", system-ui, sans-serif; font-size: 17px; line-height: 1.55;
     -webkit-font-smoothing: antialiased; transition: background-color .35s, color .35s;
+    overflow-x: hidden;
   }
   img { max-width: 100%; display: block; }
   a { color: inherit; }
@@ -77,6 +94,27 @@
   .lead { color: var(--ink-2); max-width: 56ch; font-size: 1.08rem; }
   .hl { color: var(--accent); }
   [data-theme="dark"] .hl { text-shadow: 0 0 18px var(--glow); }
+
+  /* Introducción: el letrero se enciende y la cortina sube */
+  .intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #0c0b0e; cursor: pointer; }
+  html:not(.intro-on) .intro { display: none; }
+  .intro .neon-intro {
+    font-weight: 900; font-stretch: 125%; font-size: clamp(2.4rem, 9vw, 5.6rem); letter-spacing: .04em; color: #f6efff;
+    text-shadow: 0 0 4px #fff, 0 0 14px var(--accent), 0 0 34px var(--accent), 0 0 70px var(--accent);
+    animation: encender 1.7s steps(1, end) .15s both;
+  }
+  .intro.fuera { transform: translateY(-100%); transition: transform .85s cubic-bezier(.76, 0, .24, 1); }
+  @keyframes encender { 0% { opacity: 0; } 14% { opacity: 1; } 20% { opacity: .15; } 32% { opacity: 1; } 38% { opacity: .45; } 46%, 100% { opacity: 1; } }
+
+  /* Barra de progreso del desplazamiento */
+  .progreso { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 30; pointer-events: none; }
+  .progreso i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); box-shadow: 0 0 12px var(--glow); }
+  .mov .progreso i { transform: scaleX(0); }
+
+  /* Luz que sigue al cursor (solo noche, con ratón) */
+  .luz-cursor { position: fixed; left: 0; top: 0; width: 420px; height: 420px; border-radius: 50%; pointer-events: none; z-index: 0; background: radial-gradient(circle, rgb(181 131 255 / .16), transparent 62%); display: none; will-change: transform; }
+  @media (hover: hover) and (pointer: fine) { .mov .luz-cursor { display: block; } }
+  [data-theme="light"] .luz-cursor { display: none; }
 
   /* Botones */
   .btn {
@@ -95,8 +133,7 @@
   /* Navegación */
   header.nav {
     position: sticky; top: 0; z-index: 20;
-    background: color-mix(in srgb, var(--bg) 84%, transparent);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
     border-bottom: 1px solid var(--line);
   }
   .nav-row { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
@@ -108,8 +145,10 @@
   }
   .nav-right { display: flex; align-items: center; gap: 10px; }
   .nav-links { display: flex; align-items: center; gap: 28px; margin-right: 8px; }
-  .nav-links a:not(.btn) { text-decoration: none; font-weight: 600; color: var(--ink-2); }
+  .nav-links a:not(.btn) { text-decoration: none; font-weight: 600; color: var(--ink-2); position: relative; }
+  .nav-links a:not(.btn)::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: right; transition: transform .45s cubic-bezier(.16,1,.3,1); }
   .nav-links a:not(.btn):hover { color: var(--ink); }
+  .nav-links a:not(.btn):hover::after { transform: scaleX(1); transform-origin: left; }
   .nav-links .btn { padding: .6em 1.1em; }
   .icon-btn {
     width: 42px; height: 42px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
@@ -123,17 +162,25 @@
   [data-theme="dark"] .theme-btn .ph-moon { display: none; }
 
   /* Pared de la tienda (ladrillo de noche, madera de día) */
-  .wall { position: relative; background: var(--wall); isolation: isolate; }
+  .wall { position: relative; background: var(--wall); isolation: isolate; overflow: hidden; }
   .wall::after { content: ""; position: absolute; inset: 0; background: var(--wall-shade); z-index: -1; pointer-events: none; }
+
+  /* Titulares partidos por palabras (con máscara al entrar) */
+  .partido .pal { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+  .partido .pal > span { display: inline-block; }
+  .partido .enf { color: var(--accent); }
+  [data-theme="dark"] .partido .enf { text-shadow: 0 0 18px var(--glow); }
+  .mov .partido .pal > span { transform: translateY(112%); transition: transform 1s cubic-bezier(.16,1,.3,1); transition-delay: calc(var(--i, 0) * 55ms + 80ms); }
+  .mov .partido.in .pal > span { transform: none; }
 
   /* Portada */
   .hero { padding: 56px 0 80px; }
   .hero-grid { display: grid; grid-template-columns: .95fr 1.05fr; gap: 48px; align-items: center; }
-  .hero h1 { font-size: clamp(2.7rem, 6vw, 5rem); font-weight: 900; }
+  .hero h1 { font-size: clamp(2.7rem, 6vw, 5.2rem); font-weight: 900; }
   .hero .lead { margin-top: 22px; }
   .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
   .hero-visual {
-    aspect-ratio: 5 / 4; border-radius: 14px; overflow: hidden; display: grid; place-items: center;
+    aspect-ratio: 5 / 4; border-radius: 14px; display: grid; place-items: center;
     box-shadow: var(--shadow);
   }
   [data-theme="dark"] .hero-visual { box-shadow: var(--shadow), 0 0 0 1px rgb(181 131 255 / .3), 0 0 70px -24px var(--glow); }
@@ -182,7 +229,9 @@
     position: relative; border-radius: 14px; padding: 28px; overflow: hidden; isolation: isolate;
     display: flex; flex-direction: column; justify-content: flex-end; gap: 8px;
     background: var(--surface); border: 1px solid var(--line);
+    transition: transform .6s cubic-bezier(.16,1,.3,1), border-color .4s;
   }
+  .cell:hover { border-color: var(--accent); }
   .cell h3 { font-size: 1.7rem; font-weight: 850; }
   .cell p { color: var(--ink-2); max-width: 40ch; }
   .cell .txt { position: relative; z-index: 1; }
@@ -194,15 +243,16 @@
   .shelf { position: absolute; top: 28px; right: 28px; left: 38%; display: grid; gap: 22px; }
   .shelf-row { display: flex; justify-content: space-around; align-items: flex-end; padding: 0 8px 6px; border-bottom: 10px solid var(--wood); border-radius: 0 0 3px 3px; font-size: 3.4rem; color: var(--ink); }
   .shelf-row i:nth-child(2n) { color: var(--accent); }
-  .shelf-row i { opacity: .9; }
+  .shelf-row i { opacity: .9; transition: transform .5s cubic-bezier(.34,1.56,.64,1); }
+  .c-licores:hover .shelf-row i { transform: translateY(-6px); }
+  .c-licores:hover .shelf-row i:nth-child(2n) { transform: translateY(-10px); }
   [data-theme="dark"] .shelf::before { content: ""; position: absolute; left: -26px; top: -8px; bottom: -8px; width: 4px; border-radius: 4px; background: #e9dcff; box-shadow: 0 0 8px var(--accent), 0 0 22px var(--accent); }
 
   /* Bebidas frías: heladera con luz LED */
   .c-frias { grid-column: span 2; }
   .fridge { position: absolute; top: 16px; right: 16px; left: 16px; height: 44%; border-radius: 10px; border: 2px solid var(--line); background: var(--surface-2); display: grid; grid-template-columns: repeat(3, 1fr); align-content: space-evenly; justify-items: center; font-size: 1.9rem; color: var(--accent); }
-  .fridge::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: #fff; box-shadow: 0 0 10px #dfe9ff; opacity: .85; }
+  .fridge::before { content: ""; position: absolute; left: 8px; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: #fff; box-shadow: 0 0 10px #dfe9ff; opacity: .85; }
   [data-theme="light"] .fridge::before { background: #fff; box-shadow: 0 0 6px #9fb8d8; }
-  .fridge::before { left: 8px; }
 
   /* Dulces: madera */
   .c-dulces { grid-column: span 2; background: var(--cell-b); border: 0; }
@@ -212,7 +262,8 @@
 
   .c-basicos { grid-column: span 6; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; min-height: 0; }
   .c-basicos .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { border: 1px solid var(--line); border-radius: 999px; padding: .4em .9em; font-weight: 600; font-size: .92rem; background: var(--bg); display: inline-flex; gap: .4em; align-items: center; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: .4em .9em; font-weight: 600; font-size: .92rem; background: var(--bg); display: inline-flex; gap: .4em; align-items: center; transition: border-color .3s, transform .3s cubic-bezier(.16,1,.3,1); }
+  .chip:hover { border-color: var(--accent); transform: translateY(-2px); }
   .chip i { color: var(--accent); }
 
   /* Cajas */
@@ -222,8 +273,8 @@
     display: grid; grid-template-columns: .95fr 1.05fr; overflow: hidden; box-shadow: var(--shadow);
   }
   .boxes-art { min-height: 420px; padding: 32px; display: grid; place-items: center; }
-  .boxes-photo { position: relative; margin: 0; min-height: 460px; background: var(--surface-2); }
-  .boxes-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 45%; }
+  .boxes-photo { position: relative; margin: 0; min-height: 460px; background: var(--surface-2); overflow: hidden; }
+  .boxes-photo img { position: absolute; inset: -6% 0; width: 100%; height: 112%; object-fit: cover; object-position: 40% 45%; }
   .boxes-photo .box-q { right: 22px; top: 22px; z-index: 1; }
   [data-theme="dark"] .boxes-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 70%, rgb(29 27 32 / .35)); pointer-events: none; }
   .stack { position: relative; width: min(100%, 340px); aspect-ratio: 1; z-index: 1; }
@@ -253,7 +304,7 @@
   .gallery { display: grid; grid-template-columns: 1.6fr 1fr 1fr; grid-template-rows: repeat(2, minmax(200px, 1fr)); gap: 14px; margin-top: 40px; }
   .gallery figure { margin: 0; border-radius: 14px; overflow: hidden; background: var(--surface-2); }
   .gallery img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.16,1,.3,1); }
-  .gallery figure:hover img { transform: scale(1.03); }
+  .gallery figure:hover img { transform: scale(1.04); }
   .gallery .night { display: none; }
   [data-theme="dark"] .gallery .night { display: block; }
   [data-theme="dark"] .gallery .day { display: none; }
@@ -281,10 +332,10 @@
   footer { border-top: 1px solid var(--line); padding: 28px 0 36px; color: var(--ink-2); font-size: .92rem; }
   .foot-row { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; align-items: center; }
 
-  /* Aparición al hacer scroll */
+  /* Aparición al llegar a la vista (solo con movimiento permitido) */
   @media (prefers-reduced-motion: no-preference) {
-    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); transition-delay: calc(var(--i, 0) * 70ms); }
-    .reveal.in { opacity: 1; transform: none; }
+    .mov .reveal { opacity: 0; transform: translateY(26px); transition: opacity .9s cubic-bezier(.16,1,.3,1), transform .9s cubic-bezier(.16,1,.3,1); transition-delay: calc(var(--i, 0) * 90ms); }
+    .mov .reveal.in { opacity: 1; transform: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -318,6 +369,7 @@
     }
     .nav-links.open { display: flex; }
     .nav-links a:not(.btn) { padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .nav-links a:not(.btn)::after { display: none; }
     .nav-links .btn { margin-top: 14px; justify-content: center; }
   }
   @media (max-width: 560px) {
@@ -337,6 +389,10 @@
 </style>
 </head>
 <body>
+
+<!-- Introducción: letrero de neón (solo la primera vez por sesión, con movimiento permitido) -->
+<div class="intro" aria-hidden="true"><div class="neon-intro">LA PARADA</div></div>
+<div class="progreso" aria-hidden="true"><i></i></div>
 
 <header class="nav">
   <div class="wrap nav-row">
@@ -362,7 +418,7 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <h1 class="reveal">Tu <span class="hl">parada</span> de todos los días.</h1>
+        <h1 data-split data-enfasis="parada">Tu parada de todos los días.</h1>
         <p class="lead reveal" style="--i:1">Tu mini market en el Surtidor G&amp;G. Bebidas bien frías, licores, dulces y cajas de Amazon y Target.</p>
         <div class="hero-ctas reveal" style="--i:2">
           <a class="btn btn-primary" href="https://maps.app.goo.gl/mN8YESRnbyWQjhgCA" target="_blank" rel="noopener"><i class="ph-bold ph-navigation-arrow"></i>Cómo llegar</a>
@@ -400,7 +456,7 @@
   <!-- Productos -->
   <section class="products" id="productos">
     <div class="wrap">
-      <h2 class="reveal">Todo lo que buscas, en una sola parada.</h2>
+      <h2 data-split>Todo lo que buscas, en una sola parada.</h2>
       <p class="lead reveal" style="--i:1">Cargas combustible, entras y sales con lo que necesitas. Así de fácil.</p>
 
       <div class="bento">
@@ -453,13 +509,13 @@
   <section class="boxes" id="cajas">
     <div class="wrap">
       <div class="boxes-panel reveal">
-        <figure class="boxes-photo">
-          <img src="img/cajas.jpg" alt="Cajas de Amazon apiladas en La Parada" loading="lazy" width="720" height="1280">
+        <figure class="boxes-photo" data-foto>
+          <img src="img/cajas.jpg" alt="Cajas de Amazon apiladas en La Parada" loading="lazy" width="720" height="1280" data-par="4">
           <div class="box-q" aria-hidden="true">?</div>
         </figure>
         <div class="boxes-copy">
           <span class="eyebrow">Nuevo en La Parada</span>
-          <h2>Cajas de Amazon y Target, aquí mismo.</h2>
+          <h2 data-split>Cajas de Amazon y Target, aquí mismo.</h2>
           <p class="lead">Abre la caja y descubre lo que te toca.</p>
           <ul>
             <li><i class="ph-fill ph-gift"></i><div><b>Cada caja es una sorpresa</b><span>Tecnología, hogar, juguetes, ropa y más.</span></div></li>
@@ -476,7 +532,7 @@
   <!-- Visita nuestra tienda -->
   <section class="place" id="tienda">
     <div class="wrap">
-      <h2 class="reveal">Visita nuestra tienda.</h2>
+      <h2 data-split>Visita nuestra tienda.</h2>
       <p class="lead reveal" style="--i:1">Así nos vas a encontrar cuando pases por el surtidor.</p>
       <div class="gallery">
         <figure class="g-1 reveal"><img class="day" src="img/interior-2.jpg" alt="Interior de La Parada con pared de ladrillo, estantes de madera y heladeras" loading="lazy" width="1600" height="900"><img class="night" src="img/noche-interior-1.jpg" alt="Interior de La Parada de noche con luces neón moradas, ladrillo y estantes" loading="lazy" width="1600" height="900"></figure>
@@ -496,7 +552,7 @@
   <section class="visit" id="visitanos">
     <div class="wrap visit-grid">
       <div class="visit-copy reveal">
-        <h2>Ven a visitarnos.</h2>
+        <h2 data-split>Ven a visitarnos.</h2>
         <p class="lead">Estamos dentro del Surtidor G&amp;G. Toca el botón y Google Maps te lleva directo.</p>
         <div class="facts">
           <!-- PENDIENTE: completar horario y WhatsApp reales. -->
@@ -520,6 +576,9 @@
   </div>
 </footer>
 
+<script src="assets/vendor/gsap.min.js" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+<script src="assets/motion.js" defer></script>
 <script>
   document.getElementById('anio').textContent = new Date().getFullYear();
   const root = document.documentElement;
@@ -544,17 +603,6 @@
   };
   btn.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
   menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
-
-  // Aparición suave al hacer scroll
-  const items = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { threshold: 0.15 });
-    items.forEach(el => io.observe(el));
-  } else {
-    items.forEach(el => el.classList.add('in'));
-  }
 </script>
 </body>
 </html>
