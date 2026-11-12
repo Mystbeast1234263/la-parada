@@ -35,7 +35,25 @@
   });
 
   /* 2. Aparición al llegar a la vista */
-  var objetivos = document.querySelectorAll('.reveal, [data-split]');
+  var objetivos = Array.prototype.filter.call(document.querySelectorAll('.reveal, [data-split]'), function (el) {
+    return !el.closest('.gallery');
+  });
+  // La galería se observa por su contenedor: cada foto entra con un pequeño retraso
+  var galeria = document.querySelector('.gallery');
+  if (galeria && 'IntersectionObserver' in window) {
+    var ioGal = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        galeria.querySelectorAll('figure').forEach(function (f, i) {
+          setTimeout(function () { f.classList.add('in'); }, i * 140);
+        });
+        ioGal.disconnect();
+      });
+    }, { threshold: 0.12 });
+    ioGal.observe(galeria);
+  } else if (galeria) {
+    galeria.querySelectorAll('figure').forEach(function (f) { f.classList.add('in'); });
+  }
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
@@ -70,6 +88,25 @@
   var gsap = window.gsap;
   var ST = window.ScrollTrigger;
   if (ST) gsap.registerPlugin(ST);
+
+  /* 3b. Texto que se enciende palabra por palabra al hacer scroll */
+  if (ST) {
+    document.querySelectorAll('.scrub-words').forEach(function (p) {
+      var palabras = p.textContent.trim().split(/\s+/);
+      p.textContent = '';
+      palabras.forEach(function (w, i) {
+        var s = document.createElement('span');
+        s.className = 'w';
+        s.textContent = w;
+        p.appendChild(s);
+        if (i < palabras.length - 1) p.appendChild(document.createTextNode(' '));
+      });
+      gsap.fromTo(p.querySelectorAll('.w'), { opacity: 0.18 }, {
+        opacity: 1, stagger: 0.08, ease: 'none',
+        scrollTrigger: { trigger: p, start: 'top 85%', end: 'bottom 50%', scrub: true }
+      });
+    });
+  }
 
   /* 4. Barra de progreso ligada al desplazamiento */
   if (ST) {
@@ -124,6 +161,38 @@
       setX(e.clientX - 210);
       setY(e.clientY - 210);
     }, { passive: true });
+  }
+
+  /* 9. Tarjetas con inclinación 3D y letrero que sigue al cursor (solo con ratón) */
+  if (fine) {
+    document.querySelectorAll('.cell').forEach(function (c) {
+      var rx = gsap.quickTo(c, 'rotateX', { duration: 0.5, ease: 'power3.out' });
+      var ry = gsap.quickTo(c, 'rotateY', { duration: 0.5, ease: 'power3.out' });
+      gsap.set(c, { transformPerspective: 900, transformOrigin: 'center' });
+      c.addEventListener('pointermove', function (e) {
+        var r = c.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width;
+        var py = (e.clientY - r.top) / r.height;
+        c.style.setProperty('--mx', (px * 100) + '%');
+        c.style.setProperty('--my', (py * 100) + '%');
+        ry((px - 0.5) * 8);
+        rx((0.5 - py) * 6);
+      });
+      c.addEventListener('pointerleave', function () { rx(0); ry(0); });
+    });
+
+    var sign = document.querySelector('.hero .sign');
+    var hero = document.querySelector('.hero-visual');
+    if (sign && hero) {
+      var sx = gsap.quickTo(sign, 'x', { duration: 0.8, ease: 'power3' });
+      var sy = gsap.quickTo(sign, 'y', { duration: 0.8, ease: 'power3' });
+      hero.addEventListener('pointermove', function (e) {
+        var r = hero.getBoundingClientRect();
+        sx(((e.clientX - r.left) / r.width - 0.5) * -14);
+        sy(((e.clientY - r.top) / r.height - 0.5) * -10);
+      });
+      hero.addEventListener('pointerleave', function () { sx(0); sy(0); });
+    }
   }
 
   // Si la página cambia de tamaño, GSAP recalcula los disparadores
