@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>La Parada Mini Market</title>
-<meta name="description" content="La Parada: mini market en el Surtidor G&G. Licores, bebidas frías, dulces, snacks y cajas de Amazon y Target.">
-<meta property="og:title" content="La Parada Mini Market">
+<title>KNOXX Mini Market</title>
+<meta name="description" content="KNOXX: mini market en el Surtidor G&G. Licores, bebidas frías, dulces, snacks y cajas de Amazon y Target.">
+<meta property="og:title" content="KNOXX Mini Market">
 <meta property="og:description" content="Licores, bebidas frías, dulces y cajas de Amazon y Target. Pasa a visitarnos.">
 <meta property="og:image" content="img/interior-2.jpg">
 <meta name="theme-color" content="#141316">
@@ -15,15 +15,15 @@
   //    La introducción (letrero) se muestra una vez por sesión.
   (function () {
     var d = document.documentElement;
-    try { var t = localStorage.getItem('laparada-tema'); if (t === 'light' || t === 'dark') d.dataset.theme = t; } catch (e) {}
+    try { var t = localStorage.getItem('knoxx-tema'); if (t === 'light' || t === 'dark') d.dataset.theme = t; } catch (e) {}
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     d.classList.add('mov');
     try {
-      if (!sessionStorage.getItem('intro-laparada')) { d.classList.add('intro-on'); sessionStorage.setItem('intro-laparada', '1'); }
+      if (!sessionStorage.getItem('intro-knoxx')) { d.classList.add('intro-on'); sessionStorage.setItem('intro-knoxx', '1'); }
     } catch (e) {}
     // Red de seguridad: si el script de movimiento no carga, se muestra todo sin animaciones.
     setTimeout(function () {
-      if (window.__laparadaMov) return;
+      if (window.__knoxxMov) return;
       d.classList.remove('mov', 'intro-on');
       document.querySelectorAll('.reveal, [data-split]').forEach(function (el) { el.classList.add('in'); });
     }, 4000);
@@ -449,13 +449,13 @@
 <body>
 
 <!-- Introducción: letrero de neón (solo la primera vez por sesión, con movimiento permitido) -->
-<div class="intro" aria-hidden="true"><div class="neon-intro">LA PARADA</div></div>
+<div class="intro" aria-hidden="true"><div class="neon-intro">KNOXX</div></div>
 <div class="progreso" aria-hidden="true"><i></i></div>
 
 <header class="nav">
   <div class="wrap nav-row">
-    <a href="#inicio" class="brand" aria-label="La Parada, inicio">
-      <span class="octa" aria-hidden="true">LP</span> LA PARADA
+    <a href="#inicio" class="brand" aria-label="KNOXX, inicio">
+      <span class="octa" aria-hidden="true">K</span> KNOXX
     </a>
     <div class="nav-right">
       <nav class="nav-links" id="menu">
@@ -483,8 +483,8 @@
           <a class="btn btn-ghost" href="#cajas"><i class="ph-bold ph-package"></i>Ver cajas USA</a>
         </div>
       </div>
-      <div class="hero-visual wall reveal" style="--i:1" role="img" aria-label="Letrero de La Parada sobre la pared de la tienda">
-        <div class="sign"><small>MINI MARKET</small><strong>LA<br>PARADA</strong></div>
+      <div class="hero-visual wall reveal" style="--i:1" role="img" aria-label="Letrero de KNOXX sobre la pared de la tienda">
+        <div class="sign"><small>MINI MARKET</small><strong>KNOXX</strong></div>
         <div class="tag tag-1"><i class="ph-fill ph-snowflake"></i>Bebidas frías</div>
         <div class="tag tag-2"><i class="ph-fill ph-package"></i>Cajas Amazon y Target</div>
       </div>
@@ -492,7 +492,7 @@
   </section>
 
   <!-- Franja de categorías -->
-  <div class="strip" aria-label="Lo que encuentras en La Parada">
+  <div class="strip" aria-label="Lo que encuentras en KNOXX">
     <div class="strip-track">
       <span><i class="ph-fill ph-wine"></i>Licores</span>
       <span><i class="ph-fill ph-beer-bottle"></i>Cervezas</span>
@@ -569,11 +569,11 @@
     <div class="wrap">
       <div class="boxes-panel reveal">
         <figure class="boxes-photo" data-foto>
-          <img src="img/cajas.jpg" alt="Cajas de Amazon apiladas en La Parada" loading="lazy" width="720" height="1280" data-par="4">
+          <img src="img/cajas.jpg" alt="Cajas de Amazon apiladas en KNOXX" loading="lazy" width="720" height="1280" data-par="4">
           <div class="box-q" aria-hidden="true">?</div>
         </figure>
         <div class="boxes-copy">
-          <span class="eyebrow">Nuevo en La Parada</span>
+          <span class="eyebrow">Nuevo en KNOXX</span>
           <h2 data-split>Cajas de Amazon y Target, aquí mismo.</h2>
           <p class="lead">Abre la caja y descubre lo que te toca.</p>
           <ul>
@@ -582,7 +582,7 @@
             <li><i class="ph-fill ph-storefront"></i><div><b>Las ves en persona</b><span>Se compran directo en la tienda.</span></div></li>
           </ul>
           <div><a class="btn btn-primary" href="https://maps.app.goo.gl/mN8YESRnbyWQjhgCA" target="_blank" rel="noopener"><i class="ph-bold ph-navigation-arrow"></i>Cómo llegar</a></div>
-          <p class="disclaimer">Amazon y Target son marcas de sus respectivos dueños. La Parada no está afiliada a ellas.</p>
+          <p class="disclaimer">Amazon y Target son marcas de sus respectivos dueños. KNOXX no está afiliada a ellas.</p>
         </div>
       </div>
     </div>
@@ -595,10 +595,10 @@
       <h2 data-split>Visita nuestra tienda.</h2>
       <p class="lead reveal" style="--i:1">Así nos vas a encontrar cuando pases por el surtidor.</p>
       <div class="gallery">
-        <figure class="g-1 reveal"><img class="day" src="img/interior-2.jpg" alt="Interior de La Parada con pared de ladrillo, estantes de madera y heladeras" loading="lazy" width="1600" height="900"><img class="night" src="img/noche-interior-1.jpg" alt="Interior de La Parada de noche con luces neón moradas, ladrillo y estantes" loading="lazy" width="1600" height="900"></figure>
-        <figure class="g-2 reveal" style="--i:1"><img class="day" src="img/interior-1.jpg" alt="Estante de licores con luz neón y góndola de bebidas" loading="lazy" width="1600" height="900"><img class="night" src="img/noche-interior-2.jpg" alt="Snacks, bebidas y heladeras iluminadas de noche en La Parada" loading="lazy" width="1600" height="900"></figure>
+        <figure class="g-1 reveal"><img class="day" src="img/interior-2.jpg" alt="Interior de KNOXX con pared de ladrillo, estantes de madera y heladeras" loading="lazy" width="1600" height="900"><img class="night" src="img/noche-interior-1.jpg" alt="Interior de KNOXX de noche con luces neón moradas, ladrillo y estantes" loading="lazy" width="1600" height="900"></figure>
+        <figure class="g-2 reveal" style="--i:1"><img class="day" src="img/interior-1.jpg" alt="Estante de licores con luz neón y góndola de bebidas" loading="lazy" width="1600" height="900"><img class="night" src="img/noche-interior-2.jpg" alt="Snacks, bebidas y heladeras iluminadas de noche en KNOXX" loading="lazy" width="1600" height="900"></figure>
         <figure class="reveal" style="--i:2"><img class="day" src="img/entrada.jpg" alt="Mesas y sillas en la entrada de la tienda" loading="lazy" width="1600" height="900"><img class="night" src="img/noche-moto.jpg" alt="Moto de madera decorativa en la entrada de la tienda de noche" loading="lazy" width="1600" height="900"></figure>
-        <figure class="reveal" style="--i:3"><img class="day" src="img/exterior.jpg" alt="Frente de La Parada en el Surtidor G&G" loading="lazy" width="1600" height="900"><img class="night" src="img/noche-frente.jpg" alt="Frente de La Parada de noche con luces azules en el Surtidor G&amp;G" loading="lazy" width="1600" height="971"></figure>
+        <figure class="reveal" style="--i:3"><img class="day" src="img/exterior.jpg" alt="Frente de KNOXX en el Surtidor G&G" loading="lazy" width="1600" height="900"><img class="night" src="img/noche-frente.jpg" alt="Frente de KNOXX de noche con luces azules en el Surtidor G&amp;G" loading="lazy" width="1600" height="971"></figure>
       </div>
       <div class="why">
         <div class="reveal"><i class="ph-fill ph-gas-pump"></i><p><b>Dentro del surtidor</b><span>Estacionas, entras y listo.</span></p></div>
@@ -623,7 +623,7 @@
         <div><a class="btn btn-primary" href="https://maps.app.goo.gl/mN8YESRnbyWQjhgCA" target="_blank" rel="noopener"><i class="ph-bold ph-navigation-arrow"></i>Cómo llegar</a></div>
       </div>
       <div class="map reveal" style="--i:1">
-        <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d1903.9019061641475!2d-66.1114878!3d-17.3731709!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x93e377cdfbf3eaaf%3A0xd1f7d57614b8a3ee!2sSurtidor%20G%26G!5e0!3m2!1ses!2sbo!4v1791224641491!5m2!1ses!2sbo" title="Mapa de La Parada en el Surtidor G&G" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d1903.9019061641475!2d-66.1114878!3d-17.3731709!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x93e377cdfbf3eaaf%3A0xd1f7d57614b8a3ee!2sSurtidor%20G%26G!5e0!3m2!1ses!2sbo!4v1791224641491!5m2!1ses!2sbo" title="Mapa de KNOXX en el Surtidor G&G" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
       </div>
     </div>
   </section>
@@ -631,9 +631,9 @@
 
 <footer>
   <div class="wrap foot-row">
-    <a href="#inicio" class="brand" style="font-size:1rem"><span class="octa" aria-hidden="true" style="width:26px;height:26px;font-size:.7rem">LP</span> LA PARADA</a>
+    <a href="#inicio" class="brand" style="font-size:1rem"><span class="octa" aria-hidden="true" style="width:26px;height:26px;font-size:.7rem">K</span> KNOXX</a>
     <span>Mini market en el Surtidor G&amp;G. Bolivia.</span>
-    <span>© <span id="anio"></span> La Parada. Venta de alcohol solo a mayores de 18 años.</span>
+    <span>© <span id="anio"></span> KNOXX. Venta de alcohol solo a mayores de 18 años.</span>
   </div>
 </footer>
 
@@ -651,7 +651,7 @@
   document.querySelector('.theme-btn').addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
     syncColor();
-    try { localStorage.setItem('laparada-tema', root.dataset.theme); } catch (e) {}
+    try { localStorage.setItem('knoxx-tema', root.dataset.theme); } catch (e) {}
   });
 
   // Menú en celular
@@ -667,3 +667,4 @@
 </script>
 </body>
 </html>
+

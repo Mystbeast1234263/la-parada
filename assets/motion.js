@@ -1,4 +1,4 @@
-/* La Parada: movimiento de la página.
+/* KNOXX: movimiento de la página.
    Todo es opcional: si no hay movimiento (o falla GSAP), el contenido se ve igual. */
 (function () {
   'use strict';
@@ -7,7 +7,7 @@
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
 
-  window.__laparadaMov = true;
+  window.__knoxxMov = true;
   var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var hasGsap = typeof window.gsap !== 'undefined';
 
@@ -198,3 +198,4 @@
   // Si la página cambia de tamaño, GSAP recalcula los disparadores
   if (ST) window.addEventListener('load', function () { ST.refresh(); });
 })();
+
